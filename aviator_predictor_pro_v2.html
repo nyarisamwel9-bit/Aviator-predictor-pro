@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="sw">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101522"><title>Aviator Predictor Pro 2.0</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--panel:#151d30;--muted:#9aa8bf;--line:#2a3650;--blue:#58a6ff;--green:#31c48d;--red:#ff667a;--gold:#ffc857}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#0b1020,#121b2d);color:#f3f6fc;font:16px system-ui,Arial,sans-serif;min-height:100vh}
+.wrap{max-width:780px;margin:auto;padding:20px 15px 40px}.top{display:flex;justify-content:space-between;align-items:center;gap:10px}.brand{font-size:21px;font-weight:850}.brand span{color:var(--blue)}
+select,input,button{font:inherit;border-radius:12px;border:1px solid var(--line);padding:12px;background:#0e1628;color:#fff}select{max-width:135px}
+.hero{margin:18px 0;padding:20px;border:1px solid #30415f;border-radius:20px;background:radial-gradient(circle at 80% 0,#233b62,#151d30 58%)}
+.eyebrow,.muted,.note{color:var(--muted);font-size:13px;line-height:1.5}.big{font-size:34px;font-weight:850;margin:7px 0;color:var(--gold)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:15px;margin-bottom:13px}h2{font-size:17px;margin:0 0 12px}
+.row{display:flex;gap:8px}.row input{min-width:0;flex:1}.btn{background:var(--blue);color:#061426;border:0;font-weight:800;cursor:pointer}.btn.secondary{background:#26334b;color:#fff}.btn.danger{background:#4b2330;color:#ffd9df}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.actions button{flex:1}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.metric{font-size:23px;font-weight:850;margin-top:5px}.history{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px;max-height:150px;overflow:auto}
+.chip{padding:6px 9px;border-radius:9px;background:#24324a;font-weight:700;font-size:13px}.low{color:#ff9aab}.mid{color:#ffd27b}.high{color:#70e0b3}
+.status{padding:12px;border-radius:12px;background:#202d43;margin-top:10px;line-height:1.5}.warning{border-left:3px solid var(--gold)}
+.barrow{display:grid;grid-template-columns:65px 1fr 42px;gap:8px;align-items:center;margin:9px 0;font-size:13px}.bar{height:9px;border-radius:9px;background:#0c1425;overflow:hidden}.fill{height:100%;background:var(--blue);border-radius:9px}
+.footer{text-align:center;color:var(--muted);font-size:12px;margin-top:18px}
+@media(min-width:600px){.grid{grid-template-columns:repeat(4,1fr)}}
+</style></head>
+<body><main class="wrap">
+<div class="top"><div class="brand">✈ Aviator <span>Predictor Pro 2.0</span></div><select id="lang"><option value="sw">Kiswahili</option><option value="en">English</option></select></div>
+<section class="hero"><div class="eyebrow" id="eyebrow">Kichunguzi cha historia ya raundi</div><div class="big" id="headline">Tayari kuanza</div><div class="note" id="heroNote">Ongeza multipliers zilizotokea. Mfumo utaonyesha takwimu za historia, si matokeo ya uhakika ya raundi ijayo.</div></section>
+<section class="card"><h2 id="addTitle">Ongeza matokeo ya raundi</h2><div class="row"><input id="multiplier" type="number" min="0.01" max="100000" step="0.01" placeholder="Mfano: 1.15" inputmode="decimal"><button class="btn" id="addBtn">Ongeza</button></div><div class="note" id="inputHelp">Ingiza multiplier moja baada ya kila raundi. Raundi mpya huongezwa mwisho wa historia.</div><div class="history" id="history"></div><div class="actions"><button class="btn secondary" id="undoBtn">Ondoa ya mwisho</button><button class="btn danger" id="clearBtn">Futa zote</button></div><div class="actions"><button class="btn secondary" id="exportBtn">Pakua historia (CSV)</button><button class="btn secondary" id="copyBtn">Nakili historia</button></div></section>
+<div class="grid">
+<div class="card"><div class="muted" id="countLabel">Raundi</div><div class="metric" id="count">0</div></div>
+<div class="card"><div class="muted" id="avgLabel">Wastani wote</div><div class="metric" id="avg">—</div></div>
+<div class="card"><div class="muted" id="medianLabel">Median</div><div class="metric" id="median">—</div></div>
+<div class="card"><div class="muted" id="lowLabel">Chini ya 2x</div><div class="metric" id="low">—</div></div>
+<div class="card"><div class="muted" id="highLabel">3x au zaidi</div><div class="metric" id="high">—</div></div>
+<div class="card"><div class="muted" id="streakLabel">Mfululizo wa chini ya 2x</div><div class="metric" id="streak">—</div></div>
+<div class="card"><div class="muted" id="recentLabel">Wastani wa raundi 10 za mwisho</div><div class="metric" id="recent">—</div></div>
+<div class="card"><div class="muted" id="volLabel">Mabadiliko (range)</div><div class="metric" id="vol">—</div></div>
+</div>
+<section class="card"><h2 id="distributionTitle">Mgawanyo wa matokeo</h2><div id="distribution" class="muted">Ongeza raundi ili kuona mgawanyo.</div></section>
+<section class="card"><h2 id="analysisTitle">Muhtasari na rejea ya kihistoria</h2><div id="analysis" class="muted">Takwimu zitaonekana baada ya kuongeza raundi.</div><div class="status warning" id="disclaimer">Tahadhari: matokeo ya Aviator hayawezi kutabiriwa kwa uhakika kutokana na raundi zilizopita. Wastani, mwelekeo na viwango hapa ni maelezo ya historia tu, si utabiri wala ushauri wa kubeti.</div></section>
+<div class="footer">Aviator Predictor Pro 2.0 · Zana ya takwimu za historia, si dhamana ya ushindi.</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);let rounds=[];try{rounds=JSON.parse(localStorage.getItem('aviatorRounds')||'[]');if(!Array.isArray(rounds))rounds=[]}catch(e){rounds=[]}
+const T={
+sw:{ready:'Tayari kuanza',hero:'Ongeza multipliers zilizotokea. Mfumo utaonyesha takwimu za historia, si matokeo ya uhakika ya raundi ijayo.',add:'Ongeza matokeo ya raundi',help:'Ingiza multiplier moja baada ya kila raundi. Raundi mpya huongezwa mwisho wa historia.',addBtn:'Ongeza',undo:'Ondoa ya mwisho',clear:'Futa zote',export:'Pakua historia (CSV)',copy:'Nakili historia',count:'Raundi',avg:'Wastani wote',median:'Median',low:'Chini ya 2x',high:'3x au zaidi',streak:'Mfululizo wa chini ya 2x',recent:'Wastani wa raundi 10 za mwisho',vol:'Mabadiliko (range)',distribution:'Mgawanyo wa matokeo',analysis:'Muhtasari na rejea ya kihistoria',empty:'Takwimu zitaonekana baada ya kuongeza raundi.',disclaimer:'Tahadhari: matokeo ya Aviator hayawezi kutabiriwa kwa uhakika kutokana na raundi zilizopita. Wastani, mwelekeo na viwango hapa ni maelezo ya historia tu, si utabiri wala ushauri wa kubeti.',invalid:'Weka multiplier halali iliyo zaidi ya 0.',none:'Hakuna raundi ya kuondoa.',confirm:'Una uhakika unataka kufuta historia yote?',last:'Raundi ya mwisho',recent10:'Wastani wa 10 za mwisho',prev10:'Wastani wa 10 zilizotangulia',trend:'Ulinganisho wa vipindi',p25:'Asilimia 25 ya historia',p75:'Asilimia 75 ya historia',sample:'Idadi ya raundi bado ni ndogo; tafsiri takwimu kwa tahadhari.',notforecast:'Hiki si kipimo cha raundi ijayo. Kinaonyesha tu sehemu ambayo matokeo mengi ya historia yako yalipatikana.',buckets:['1.00–1.99x','2.00–2.99x','3.00–4.99x','5.00x+'],saved:'Historia imenakiliwa.',noData:'Hakuna historia ya kupakua.'},
+en:{ready:'Ready to start',hero:'Add observed multipliers. The app shows historical statistics, not a guaranteed next-round result.',add:'Add a round result',help:'Enter one multiplier after each round. New rounds are added to the end of history.',addBtn:'Add',undo:'Undo last',clear:'Clear all',export:'Download history (CSV)',copy:'Copy history',count:'Rounds',avg:'Overall average',median:'Median',low:'Below 2x',high:'3x or higher',streak:'Current below-2x streak',recent:'Average of last 10 rounds',vol:'Variation (range)',distribution:'Outcome distribution',analysis:'Summary and historical reference',empty:'Statistics will appear after you add rounds.',disclaimer:'Caution: Aviator outcomes cannot be reliably predicted from previous rounds. Averages, trends and ranges here describe history only; they are not a prediction or betting advice.',invalid:'Enter a valid multiplier greater than 0.',none:'There is no round to remove.',confirm:'Are you sure you want to clear all history?',last:'Last round',recent10:'Average of last 10',prev10:'Average of previous 10',trend:'Period comparison',p25:'25th percentile of history',p75:'75th percentile of history',sample:'There are still few rounds; interpret statistics cautiously.',notforecast:'This is not a next-round estimate. It only shows where many historical results fell.',buckets:['1.00–1.99x','2.00–2.99x','3.00–4.99x','5.00x+'],saved:'History copied.',noData:'There is no history to download.'}
+};
+function t(k){return T[$('lang').value][k]}
+function mean(a){return a.length?a.reduce((x,y)=>x+y,0)/a.length:0}
+function percentile(a,p){if(!a.length)return 0;let s=[...a].sort((x,y)=>x-y),i=(s.length-1)*p,lo=Math.floor(i),hi=Math.ceil(i);return s[lo]+(s[hi]-s[lo])*(i-lo)}
+function save(){try{localStorage.setItem('aviatorRounds',JSON.stringify(rounds))}catch(e){}render()}
+function render(){
+const n=rounds.length,sorted=[...rounds].sort((a,b)=>a-b),avg=mean(rounds),med=percentile(rounds,.5),last10=rounds.slice(-10),prev10=rounds.slice(-20,-10);
+$('history').innerHTML=rounds.slice().reverse().map(v=>`<span class="chip ${v<2?'low':v>=3?'high':'mid'}">${v.toFixed(2)}x</span>`).join('');
+$('count').textContent=n;$('avg').textContent=n?avg.toFixed(2)+'x':'—';$('median').textContent=n?med.toFixed(2)+'x':'—';
+$('low').textContent=n?Math.round(rounds.filter(x=>x<2).length/n*100)+'%':'—';$('high').textContent=n?Math.round(rounds.filter(x=>x>=3).length/n*100)+'%':'—';
+let streak=0;for(let i=n-1;i>=0&&rounds[i]<2;i--)streak++;
+$('streak').textContent=n?streak:'—';$('recent').textContent=n?mean(last10).toFixed(2)+'x':'—';$('vol').textContent=n?(Math.min(...rounds).toFixed(2)+'–'+Math.max(...rounds).toFixed(2)+'x'):'—';
+if(!n){$('headline').textContent=t('ready');$('analysis').textContent=t('empty');$('distribution').textContent=t('empty');return}
+$('headline').textContent=t('last')+': '+rounds[n-1].toFixed(2)+'x';
+const ranges=[[1,2],[2,3],[3,5],[5,Infinity]],counts=ranges.map(([a,b])=>rounds.filter(x=>x>=a&&x<b).length);
+$('distribution').innerHTML=counts.map((c,i)=>`<div class="barrow"><span>${t('buckets')[i]}</span><div class="bar"><div class="fill" style="width:${c/n*100}%"></div></div><b>${Math.round(c/n*100)}%</b></div>`).join('');
+let trend=n>=11?`<p>${t('trend')}: ${t('recent10')} <b>${mean(last10).toFixed(2)}x</b>; ${t('prev10')} <b>${mean(prev10).toFixed(2)}x</b>.</p>`:`<p>${t('sample')}</p>`;
+$('analysis').innerHTML=`<p>${t('last')}: <b>${rounds[n-1].toFixed(2)}x</b></p><p>${t('p25')}: <b>${percentile(rounds,.25).toFixed(2)}x</b> · ${t('p75')}: <b>${percentile(rounds,.75).toFixed(2)}x</b></p>${trend}<p>${t('notforecast')}</p>`;
+}
+function translate(){const ids={eyebrow:'analysis',addTitle:'add',addBtn:'addBtn',undoBtn:'undo',clearBtn:'clear',exportBtn:'export',copyBtn:'copy',countLabel:'count',avgLabel:'avg',medianLabel:'median',lowLabel:'low',highLabel:'high',streakLabel:'streak',recentLabel:'recent',volLabel:'vol',distributionTitle:'distribution',analysisTitle:'analysis',disclaimer:'disclaimer'};for(const id in ids)$(id).textContent=t(ids[id]);$('heroNote').textContent=t('hero');$('inputHelp').textContent=t('help');$('multiplier').placeholder=$('lang').value==='sw'?'Mfano: 1.15':'Example: 1.15';render()}
+$('addBtn').onclick=()=>{let v=Number($('multiplier').value);if(!Number.isFinite(v)||v<=0||v>100000){alert(t('invalid'));return}rounds.push(Math.round(v*100)/100);$('multiplier').value='';save()};
+$('multiplier').addEventListener('keydown',e=>{if(e.key==='Enter')$('addBtn').click()});
+$('undoBtn').onclick=()=>{if(!rounds.length){alert(t('none'));return}rounds.pop();save()};
+$('clearBtn').onclick=()=>{if(confirm(t('confirm'))){rounds=[];save()}};
+$('exportBtn').onclick=()=>{if(!rounds.length){alert(t('noData'));return}let csv='Round,Multiplier\\n'+rounds.map((v,i)=>`${i+1},${v.toFixed(2)}`).join('\\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='aviator-history.csv';a.click();URL.revokeObjectURL(a.href)};
+$('copyBtn').onclick=async()=>{if(!rounds.length){alert(t('noData'));return}let s=rounds.map(v=>v.toFixed(2)).join(', ');try{await navigator.clipboard.writeText(s);alert(t('saved'))}catch(e){prompt('Copy history:',s)}};
+$('lang').onchange=translate;translate();
+</script></body></html>
